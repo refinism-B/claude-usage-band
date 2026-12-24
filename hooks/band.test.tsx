@@ -49,7 +49,7 @@ const step = async ($: Engine, model: string, effort: string, agentId?: string) 
 
 const line = async ($: Engine, surface: (typeof SURFACES)[number], hasSurvey = false, columns = 100) => {
   const ui = await $.ui.mount({ plugin: 'usage-band', surface, component: 'AbovePrompt', props: props(hasSurvey, columns) })
-  const outer = await ui.find({ type: 'Text' })
+  const outer = await ui.find({ type: 'Box' })
   await ui.unmount()
   return outer
 }
@@ -64,6 +64,23 @@ test('band shows readings', async ($, on) => {
     expect(t).toContain('31%')
     expect(t).toContain('42%')
     expect(t).toContain('18%')
+  }
+})
+
+test('effort is colored by level, the model name is not', async ($, on) => {
+  engine(on)
+  await start($)
+  for (const [effort, color] of [['low', '#4A9EFF'], ['medium', '#38B653'], ['high', 'warning'], ['xhigh', 'error'], ['max', 'error']] as const) {
+    await step($, 'claude-opus-5-5', effort)
+    for (const surface of SURFACES) {
+      const ui = await $.ui.mount({ plugin: 'usage-band', surface, component: 'AbovePrompt', props: props() })
+      const word = await ui.find({ type: 'Text', text: new RegExp(`^${effort}$`) })
+      const model = await ui.find({ type: 'Text', text: /^ Opus 5\.5 · $/ })
+      await ui.unmount()
+      expect(word?.props.color).toBe(color)
+      expect(model).toBeDefined()
+      expect(model?.props.color).toBe(undefined)
+    }
   }
 })
 
@@ -106,7 +123,10 @@ test('terminal truncates, other surfaces wrap', async ($, on) => {
   engine(on)
   await start($)
   for (const surface of SURFACES) {
-    expect((await line($, surface))?.props.wrap).toBe(surface === 'terminal' ? 'truncate-end' : 'wrap')
+    const ui = await $.ui.mount({ plugin: 'usage-band', surface, component: 'AbovePrompt', props: props() })
+    const outer = await ui.find({ type: 'Text' })
+    await ui.unmount()
+    expect(outer?.props.wrap).toBe(surface === 'terminal' ? 'truncate-end' : 'wrap')
   }
 })
 
@@ -151,7 +171,23 @@ test('vscode terminal on windows: band still stretches', async ($, on) => {
   expect(wide.length).toBeGreaterThan(narrow.length)
 })
 
-test('desktop keeps the full line at any width', async ($, on) => {
+test('desktop: model row, then usage row; terminal: one row', async ($, on) => {
+  engine(on)
+  await start($)
+  await step($, 'claude-opus-5-5', 'high')
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ plugin: 'usage-band', surface, component: 'AbovePrompt', props: props() })
+    const all = (await ui.findAll({ type: 'Text' })).filter(t => t.props.wrap !== undefined)
+    await ui.unmount()
+    expect(all).toHaveLength(surface === 'terminal' ? 1 : 2)
+    if (surface === 'desktop') {
+      expect(all[0]?.text).toBe(' Opus 5.5 · high')
+      expect(all[1]?.text).toMatch(/^ ctx .*5h .*7d /)
+    }
+  }
+})
+
+test('desktop keeps both full rows at any width', async ($, on) => {
   engine(on)
   await start($)
   const narrow = (await line($, 'desktop', false, 70))?.text ?? ''

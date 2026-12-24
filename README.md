@@ -28,6 +28,8 @@
 
 進度條已使用的部分平時是綠色，超過門檻轉黃、轉紅（百分比數字同步變色）；未使用的部分是灰色。
 
+effort 依等級變色：low 藍、medium 綠、high 黃、xhigh 與 max 紅。
+
 | | 黃 | 紅 |
 |---|---|---|
 | ctx | > 40% | > 65% |
@@ -40,7 +42,7 @@
 - 只顯示主對話的 model / effort，subagent 的請求不影響。
 - 不呼叫任何 API、不耗額度：數字來自 Claude Code 每輪對話後自己推送的讀數。
 - 為終端機設計：已在 Windows 的 VS Code 內建終端機測試，PowerShell、cmd、Git Bash 走同一套介面（macOS / Linux 尚未實測）。
-- Claude Desktop 的 Code 分頁開本機 session 時也會顯示（見上方截圖，進度條外觀依 Desktop 字型略有不同），寬度不夠時會換到第二行，不截斷；VS Code 擴充套件的 Claude 面板不會顯示。
+- Claude Desktop 的 Code 分頁開本機 session 時也會顯示（見上方截圖，進度條外觀依 Desktop 字型略有不同），固定分成兩列：第一列是模型與 effort，第二列是用量（進度條固定 8 格）；視窗太窄時會再換行，不截斷；VS Code 擴充套件的 Claude 面板不會顯示。
 - 提示列可用 `ctrl+x ctrl+a` 或點 `[-]` 收合。
 
 ### 已知問題
@@ -103,6 +105,8 @@ A Claude Code mod that keeps one line right above the prompt in your terminal, s
 
 The used part of each bar is green, turning yellow then red past a threshold (the percentage turns with it); the unused part is gray.
 
+The effort is colored by level: low blue, medium green, high yellow, xhigh and max red.
+
 | | Yellow | Red |
 |---|---|---|
 | ctx | > 40% | > 65% |
@@ -115,7 +119,7 @@ The used part of each bar is green, turning yellow then red past a threshold (th
 - Only the main conversation's model and effort are shown; subagent requests don't change them.
 - Makes no API calls and spends no quota: the numbers come from readings Claude Code pushes after each turn.
 - Designed for the terminal: tested in VS Code's integrated terminal on Windows. PowerShell, cmd and Git Bash draw through the same interface (macOS / Linux not yet tested).
-- It also shows in a local session of Claude Desktop's Code tab (see the screenshot above; the bars look slightly different in the Desktop font); when the line is wider than the window it wraps to a second line instead of being cut off. The VS Code extension's Claude panel does not show it.
+- It also shows in a local session of Claude Desktop's Code tab (see the screenshot above; the bars look slightly different in the Desktop font); there it always takes two rows, model and effort on the first and usage on the second (bars fixed at 8 cells); in a window too narrow for that it wraps instead of being cut off. The VS Code extension's Claude panel does not show it.
 - Collapse the band with `ctrl+x ctrl+a` or by clicking `[-]`.
 
 ### Known issues

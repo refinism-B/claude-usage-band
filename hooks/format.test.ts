@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import type { Part, Snap } from '../types'
-import { bar, countdown, effortLabel, fixed, layout, modelLabel, shown, tone } from './format'
+import { bar, countdown, effortLabel, effortTone, fixed, layout, modelLabel, rows, shown, tone } from './format'
 
 const NOW = Date.parse('2026-10-17T00:00:00Z')
 const MIN = 60_000
@@ -46,6 +46,12 @@ describe('labels', () => {
     expect(effortLabel({ seen: true, value: 8000 })).toBe('8000')
     expect(effortLabel({ seen: true, value: null })).toBe(null)
   })
+})
+
+test('effortTone', () => {
+  const of = (value: string | number | null) => effortTone({ seen: true, value })
+  expect(['low', 'medium', 'high', 'xhigh', 'max'].map(of)).toEqual(['info', 'success', 'warning', 'error', 'error'])
+  expect([8000, 'other', null].map(of)).toEqual([undefined, undefined, undefined])
 })
 
 describe('numbers', () => {
@@ -143,6 +149,16 @@ describe('layout', () => {
     const q = layout({ ...full, ctx: 66, five: { pct: 104 } }, NOW, 200)
     expect(partWith(q, '66%')?.tone).toBe('error')
     expect(partWith(q, '104%')?.tone).toBe('error')
+  })
+
+  test('rows: model on the first, usage on the second', () => {
+    expect(rows(full, NOW).map(text)).toEqual([
+      ' Opus 5.5 · high',
+      ` ctx ${B(8)} 31% │ 5h ${B(8)} 42% (1h23m) │ 7d ${B(8)} 18% (3d4h)`,
+    ])
+    // a model without effort has one part fewer before the usage
+    expect(rows({ ...full, effort: { seen: true, value: null } }, NOW).map(text)[0]).toBe(' Opus 5.5')
+    expect(rows(empty, NOW).map(text)).toEqual([' — · —', ' ctx — │ 5h — │ 7d —'])
   })
 
   test('fixed is the full line at any width', () => {
