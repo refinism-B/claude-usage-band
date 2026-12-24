@@ -22,6 +22,11 @@ export const effortLabel = (e: EffortState): string | null => {
   return e.value === null ? null : String(e.value)
 }
 
+const EFFORT_TONES: Record<string, Tone> = { low: 'info', medium: 'success', high: 'warning', xhigh: 'error', max: 'error' }
+
+// a numeric or unknown effort keeps the plain color
+export const effortTone = (e: EffortState): Tone => EFFORT_TONES[String(e.value)]
+
 export const shown = (p: number): number => Math.round(p)
 
 export const tone = (p: number, kind: 'ctx' | 'quota'): Tone => {
@@ -80,7 +85,8 @@ const quota = (label: string, w: Win | null, cells: number, withReset: boolean, 
 const build = (s: Snap, now: number, o: Opts): Part[] => {
   const effort = effortLabel(s.effort)
   return [
-    { text: ` ${modelLabel(s.model, o.shortModel)}${effort === null ? '' : ` · ${effort}`}` },
+    { text: ` ${modelLabel(s.model, o.shortModel)}${effort === null ? '' : ' · '}` },
+    ...(effort === null ? [] : [{ text: effort, tone: effortTone(s.effort) }]),
     ...segment('ctx', s.ctx, 'ctx', o.cells, ''),
     ...quota('5h', s.five, o.cells, o.fiveReset, now),
     ...quota('7d', s.seven, o.cells, o.sevenReset, now),
@@ -107,8 +113,9 @@ export const fixed = (s: Snap, now: number): Part[] => build(s, now, STEPS[0] as
 
 // desktop: the model on its own row, usage under it; 8 cells leave the usage row room at the default chat width
 export const rows = (s: Snap, now: number): Part[][] => {
-  const [model, , ...usage] = build(s, now, { ...(STEPS[0] as Opts), cells: 8 }) // skips the separator after the model
-  return [[model as Part], [{ text: ' ' }, ...usage]]
+  const parts = build(s, now, { ...(STEPS[0] as Opts), cells: 8 })
+  const cut = parts.findIndex(p => p.text === SEP)
+  return [parts.slice(0, cut), [{ text: ' ' }, ...parts.slice(cut + 1)]]
 }
 
 export const layout = (s: Snap, now: number, columns: number): Part[] => {

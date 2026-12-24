@@ -15,7 +15,8 @@ const EMPTY: Snap = {
 
 // the dark theme's success green (#4EBA65), saturation +20% then lightness -10%, as the person asked
 const GREEN = '#38B653'
-const paint = (p: Part) => (p.dim ? 'subtle' : p.tone === 'success' ? GREEN : p.tone)
+const BLUE = '#4A9EFF'
+const paint = (p: Part) => (p.dim ? 'subtle' : p.tone === 'success' ? GREEN : p.tone === 'info' ? BLUE : p.tone)
 
 const snap = atom({ plugin: 'usage-band', key: 'snap' } as const, EMPTY)
 const tick = atom({ plugin: 'usage-band', key: 'tick' } as const, 0)

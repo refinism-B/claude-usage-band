@@ -28,6 +28,8 @@
 
 進度條已使用的部分平時是綠色，超過門檻轉黃、轉紅（百分比數字同步變色）；未使用的部分是灰色。
 
+effort 依等級變色：low 藍、medium 綠、high 黃、xhigh 與 max 紅。
+
 | | 黃 | 紅 |
 |---|---|---|
 | ctx | > 40% | > 65% |
@@ -102,6 +104,8 @@ A Claude Code mod that keeps one line right above the prompt in your terminal, s
 ### Colors
 
 The used part of each bar is green, turning yellow then red past a threshold (the percentage turns with it); the unused part is gray.
+
+The effort is colored by level: low blue, medium green, high yellow, xhigh and max red.
 
 | | Yellow | Red |
 |---|---|---|

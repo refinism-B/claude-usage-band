@@ -67,6 +67,23 @@ test('band shows readings', async ($, on) => {
   }
 })
 
+test('effort is colored by level, the model name is not', async ($, on) => {
+  engine(on)
+  await start($)
+  for (const [effort, color] of [['low', '#4A9EFF'], ['medium', '#38B653'], ['high', 'warning'], ['xhigh', 'error'], ['max', 'error']] as const) {
+    await step($, 'claude-opus-5-5', effort)
+    for (const surface of SURFACES) {
+      const ui = await $.ui.mount({ plugin: 'usage-band', surface, component: 'AbovePrompt', props: props() })
+      const word = await ui.find({ type: 'Text', text: new RegExp(`^${effort}$`) })
+      const model = await ui.find({ type: 'Text', text: /^ Opus 5\.5 · $/ })
+      await ui.unmount()
+      expect(word?.props.color).toBe(color)
+      expect(model).toBeDefined()
+      expect(model?.props.color).toBe(undefined)
+    }
+  }
+})
+
 test('measure updates readings', async ($, on) => {
   engine(on)
   await start($)

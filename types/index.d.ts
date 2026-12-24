@@ -12,8 +12,8 @@ export type Snap = {
   seven: Win | null
 }
 
-// theme keys; 'success' (green) only ever colors a bar's filled part
-export type Tone = 'success' | 'warning' | 'error' | undefined
+// theme keys, but 'info' (blue, low effort) and 'success' (green) are painted by register.tsx
+export type Tone = 'info' | 'success' | 'warning' | 'error' | undefined
 
 export type Part = { text: string; tone?: Tone; dim?: boolean }
 
