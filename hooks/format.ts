@@ -105,6 +105,12 @@ const stretch = (s: Snap, now: number, columns: number): Opts => {
 // the full line whatever the width; the Text truncates it
 export const fixed = (s: Snap, now: number): Part[] => build(s, now, STEPS[0] as Opts)
 
+// desktop: the model on its own row, usage under it; 8 cells leave the usage row room at the default chat width
+export const rows = (s: Snap, now: number): Part[][] => {
+  const [model, , ...usage] = build(s, now, { ...(STEPS[0] as Opts), cells: 8 }) // skips the separator after the model
+  return [[model as Part], [{ text: ' ' }, ...usage]]
+}
+
 export const layout = (s: Snap, now: number, columns: number): Part[] => {
   let parts: Part[] = []
   for (const o of [stretch(s, now, columns), ...STEPS.slice(1)]) {

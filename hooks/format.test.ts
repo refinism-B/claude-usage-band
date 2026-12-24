@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import type { Part, Snap } from '../types'
-import { bar, countdown, effortLabel, fixed, layout, modelLabel, shown, tone } from './format'
+import { bar, countdown, effortLabel, fixed, layout, modelLabel, rows, shown, tone } from './format'
 
 const NOW = Date.parse('2026-10-17T00:00:00Z')
 const MIN = 60_000
@@ -143,6 +143,14 @@ describe('layout', () => {
     const q = layout({ ...full, ctx: 66, five: { pct: 104 } }, NOW, 200)
     expect(partWith(q, '66%')?.tone).toBe('error')
     expect(partWith(q, '104%')?.tone).toBe('error')
+  })
+
+  test('rows: model on the first, usage on the second', () => {
+    expect(rows(full, NOW).map(text)).toEqual([
+      ' Opus 5.5 · high',
+      ` ctx ${B(8)} 31% │ 5h ${B(8)} 42% (1h23m) │ 7d ${B(8)} 18% (3d4h)`,
+    ])
+    expect(rows(empty, NOW).map(text)).toEqual([' — · —', ' ctx — │ 5h — │ 7d —'])
   })
 
   test('fixed is the full line at any width', () => {

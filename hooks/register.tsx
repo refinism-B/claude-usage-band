@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { Register, SessionRateLimit } from 'claude-code'
 
 import type { Part, Snap, Win } from '../types'
-import { fixed, layout } from './format'
+import { fixed, layout, rows } from './format'
 
 const EMPTY: Snap = {
   model: null,
@@ -79,21 +79,23 @@ export const register: Register = on => {
     await read($, tick)
     const v = await read($, snap)
     const now = await $.clock.now()
-    // desktop draws in a proportional font, so bodyColumns overstates the room: keep the full line and wrap it
+    // desktop draws in a proportional font, so bodyColumns overstates the room: draw two fixed rows, wrapped if still too long
     const desk = e.surface !== 'terminal'
-    const parts = desk || conhost ? fixed(v, now) : layout(v, now, e.props.bodyColumns)
+    const lines = desk ? rows(v, now) : [conhost ? fixed(v, now) : layout(v, now, e.props.bodyColumns)]
     const { Box, Text } = $.ui.resolve(e)
 
     return (
-      <Box>
-        <Text wrap={desk ? 'wrap' : 'truncate-end'}>
-          {parts.map((p, i) => (
-            // dimColor was too close to the filled run; the theme's subtle gray reads darker
-            <Text key={String(i)} color={paint(p)}>
-              {p.text}
-            </Text>
-          ))}
-        </Text>
+      <Box flexDirection="column">
+        {lines.map((parts, r) => (
+          <Text key={String(r)} wrap={desk ? 'wrap' : 'truncate-end'}>
+            {parts.map((p, i) => (
+              // dimColor was too close to the filled run; the theme's subtle gray reads darker
+              <Text key={String(i)} color={paint(p)}>
+                {p.text}
+              </Text>
+            ))}
+          </Text>
+        ))}
       </Box>
     )
   })
