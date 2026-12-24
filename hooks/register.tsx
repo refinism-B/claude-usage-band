@@ -86,7 +86,8 @@ export const register: Register = on => {
     const { Box, Text } = $.ui.resolve(e)
 
     return (
-      <Box flexDirection="column">
+      // terminal stays left: centering moves the text with the width, which conhost may not survive
+      <Box flexDirection="column" {...(desk ? { width: '100%', alignItems: 'center' as const } : {})}>
         {lines.map((parts, r) => (
           <Text key={String(r)} wrap={desk ? 'wrap' : 'truncate-end'}>
             {parts.map((p, i) => (

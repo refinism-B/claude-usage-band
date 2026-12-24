@@ -153,12 +153,12 @@ describe('layout', () => {
 
   test('rows: model on the first, usage on the second', () => {
     expect(rows(full, NOW).map(text)).toEqual([
-      ' Opus 5.5 · high',
-      ` ctx ${B(8)} 31% │ 5h ${B(8)} 42% (1h23m) │ 7d ${B(8)} 18% (3d4h)`,
+      'Opus 5.5 · high',
+      `ctx ${B(8)} 31% │ 5h ${B(8)} 42% (1h23m) │ 7d ${B(8)} 18% (3d4h)`,
     ])
     // a model without effort has one part fewer before the usage
-    expect(rows({ ...full, effort: { seen: true, value: null } }, NOW).map(text)[0]).toBe(' Opus 5.5')
-    expect(rows(empty, NOW).map(text)).toEqual([' — · —', ' ctx — │ 5h — │ 7d —'])
+    expect(rows({ ...full, effort: { seen: true, value: null } }, NOW).map(text)[0]).toBe('Opus 5.5')
+    expect(rows(empty, NOW).map(text)).toEqual(['— · —', 'ctx — │ 5h — │ 7d —'])
   })
 
   test('fixed is the full line at any width', () => {

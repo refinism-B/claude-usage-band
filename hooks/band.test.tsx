@@ -75,7 +75,7 @@ test('effort is colored by level, the model name is not', async ($, on) => {
     for (const surface of SURFACES) {
       const ui = await $.ui.mount({ plugin: 'usage-band', surface, component: 'AbovePrompt', props: props() })
       const word = await ui.find({ type: 'Text', text: new RegExp(`^${effort}$`) })
-      const model = await ui.find({ type: 'Text', text: /^ Opus 5\.5 · $/ })
+      const model = await ui.find({ type: 'Text', text: /^ ?Opus 5\.5 · $/ })
       await ui.unmount()
       expect(word?.props.color).toBe(color)
       expect(model).toBeDefined()
@@ -181,9 +181,20 @@ test('desktop: model row, then usage row; terminal: one row', async ($, on) => {
     await ui.unmount()
     expect(all).toHaveLength(surface === 'terminal' ? 1 : 2)
     if (surface === 'desktop') {
-      expect(all[0]?.text).toBe(' Opus 5.5 · high')
-      expect(all[1]?.text).toMatch(/^ ctx .*5h .*7d /)
+      expect(all[0]?.text).toBe('Opus 5.5 · high')
+      expect(all[1]?.text).toMatch(/^ctx .*5h .*7d /)
     }
+  }
+})
+
+test('desktop rows are centered, the terminal row stays left', async ($, on) => {
+  engine(on)
+  await start($)
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ plugin: 'usage-band', surface, component: 'AbovePrompt', props: props() })
+    const centered = (await ui.findAll({ type: 'Box' })).filter(b => b.props.alignItems === 'center')
+    await ui.unmount()
+    expect(centered.map(b => b.props.width)).toEqual(surface === 'desktop' ? ['100%'] : [])
   }
 })
 

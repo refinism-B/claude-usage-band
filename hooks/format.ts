@@ -115,7 +115,9 @@ export const fixed = (s: Snap, now: number): Part[] => build(s, now, STEPS[0] as
 export const rows = (s: Snap, now: number): Part[][] => {
   const parts = build(s, now, { ...(STEPS[0] as Opts), cells: 8 })
   const cut = parts.findIndex(p => p.text === SEP)
-  return [parts.slice(0, cut), [{ text: ' ' }, ...parts.slice(cut + 1)]]
+  const [model, ...rest] = parts.slice(0, cut)
+  // no leading space: it would push a centered row off center
+  return [[{ ...(model as Part), text: (model as Part).text.trimStart() }, ...rest], parts.slice(cut + 1)]
 }
 
 export const layout = (s: Snap, now: number, columns: number): Part[] => {
